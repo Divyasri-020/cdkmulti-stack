@@ -1,9 +1,14 @@
 #!/usr/bin/env node
 import * as cdk from 'aws-cdk-lib/core';
-import { MultistackscStack } from '../lib/multistacksc-stack';
+import { ComputestackStack } from '../lib/Computestack';
+import { NetworkingstackStack } from '../lib/Networkingstack';
+import { LoadbalancingstackStack } from '../lib/Loadbalancingstack';
 
 const app = new cdk.App();
-new MultistackscStack(app, 'MultistackscStack', {
+const networking = new NetworkingstackStack(app, 'NetworkingStack');
+const Compute = new ComputestackStack(app, 'ComputeStack', {vpc: networking.vpc});
+
+new LoadbalancingstackStack(app, 'LoadBalancingstack',{vpc: networking.vpc, asg: Compute.asg});
   /* If you don't specify 'env', this stack will be environment-agnostic.
    * Account/Region-dependent features and context lookups will not work,
    * but a single synthesized template can be deployed anywhere. */
@@ -17,4 +22,4 @@ new MultistackscStack(app, 'MultistackscStack', {
   // env: { account: '123456789012', region: 'us-east-1' },
 
   /* For more information, see https://docs.aws.amazon.com/cdk/latest/guide/environments.html */
-});
+
